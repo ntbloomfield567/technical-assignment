@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+!.env.production.example
+node_modules/
+coverage/
+*.log
+data/
+backups/
+.DS_Store
+Thumbs.db

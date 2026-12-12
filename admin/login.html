@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login | Electrical Assessment</title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body class="admin-login-page">
+  <main class="admin-login-card">
+    <p class="eyebrow">Administration</p>
+    <h1>Sign in to the dashboard</h1>
+    <p>Use your administrator username and password.</p>
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <div id="login-alert" class="form-alert" role="alert"></div>
+      <button class="button button-primary button-wide" id="login-button" type="submit">
+        Sign In
+      </button>
+    </form>
+  </main>
+  <script src="/admin/js/login.js"></script>
+</body>
+</html>

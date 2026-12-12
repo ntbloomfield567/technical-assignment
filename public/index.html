@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Electrical technical assessment candidate registration">
+  <title>Electrical Technical Assessment</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="candidate-page">
+  <main class="auth-shell">
+    <section class="brand-panel">
+      <div>
+        <p class="eyebrow">National Technology Bloomfield Enterprises</p>
+        <h1>Electrical Technical Assessment</h1>
+        <p class="brand-copy">
+          Complete your candidate details to begin a 25-minute technical assessment.
+        </p>
+      </div>
+      <ul class="feature-list" aria-label="Assessment features">
+        <li>30 electrical technical questions</li>
+        <li>25-minute server-controlled timer</li>
+        <li>Immediate result after submission</li>
+      </ul>
+    </section>
+
+    <section class="form-panel">
+      <div class="form-heading">
+        <p class="eyebrow">Candidate details</p>
+        <h2>Start your assessment</h2>
+        <p>All fields are required.</p>
+      </div>
+
+      <form id="candidate-form" novalidate>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" autocomplete="name" maxlength="120" required>
+          <p class="field-error" id="name-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="jobRole">Job Role</label>
+          <input id="jobRole" name="jobRole" type="text" maxlength="120" required>
+          <p class="field-error" id="jobRole-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="jobExperience">Job Experience</label>
+          <select id="jobExperience" name="jobExperience" required>
+            <option value="">Select experience</option>
+            <option value="Fresher">Fresher</option>
+            <option value="Less than 1 year">Less than 1 year</option>
+            <option value="1-2 years">1–2 years</option>
+            <option value="3-5 years">3–5 years</option>
+            <option value="5-10 years">5–10 years</option>
+            <option value="More than 10 years">More than 10 years</option>
+          </select>
+          <p class="field-error" id="jobExperience-error" aria-live="polite"></p>
+        </div>
+
+        <div class="form-alert" id="form-alert" role="alert"></div>
+        <button class="button button-primary button-wide" id="start-button" type="submit">
+          Start Test
+        </button>
+      </form>
+    </section>
+  </main>
+  <script src="/js/candidate-details.js"></script>
+</body>
+</html>

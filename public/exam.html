@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Electrical technical assessment examination">
+  <title>Assessment | Electrical Technical Assessment</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="exam-page">
+  <header class="exam-header">
+    <div class="exam-header-inner">
+      <div>
+        <p class="eyebrow">National Technology Bloomfield Enterprises</p>
+        <h1>Electrical Technical Assessment</h1>
+      </div>
+      <div class="timer-card" id="timer-card" aria-live="polite">
+        <span>Time remaining</span>
+        <strong id="timer">25:00</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="exam-layout">
+    <aside class="exam-sidebar">
+      <div class="progress-card">
+        <p class="eyebrow">Progress</p>
+        <strong id="progress-count">0 of 30 answered</strong>
+        <div class="progress-track" aria-hidden="true">
+          <span id="progress-bar"></span>
+        </div>
+        <div class="progress-stats">
+          <span><b id="answered-count">0</b> answered</span>
+          <span><b id="unanswered-count">30</b> unanswered</span>
+        </div>
+      </div>
+      <button class="button button-primary button-wide" id="submit-button" type="button">
+        Submit Test
+      </button>
+      <p class="small-note">Answers are saved as you select them.</p>
+    </aside>
+
+    <section class="exam-content" aria-labelledby="exam-title">
+      <div class="exam-title-row">
+        <div>
+          <p class="eyebrow">Candidate examination</p>
+          <h2 id="exam-title">Technical questions</h2>
+        </div>
+        <span class="status-pill" id="save-status">Loading assessment...</span>
+      </div>
+      <div id="exam-alert" class="form-alert" role="alert"></div>
+      <div id="questions" class="questions-list"></div>
+    </section>
+  </main>
+
+  <div class="modal hidden" id="submit-modal" role="dialog" aria-modal="true" aria-labelledby="submit-modal-title">
+    <div class="modal-card">
+      <h2 id="submit-modal-title">Submit assessment?</h2>
+      <p id="submit-modal-copy"></p>
+      <div class="modal-actions">
+        <button class="button button-secondary" id="cancel-submit" type="button">Return to test</button>
+        <button class="button button-primary" id="confirm-submit" type="button">Submit now</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/exam.js"></script>
+</body>
+</html>

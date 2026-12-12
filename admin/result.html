@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Candidate Result | Assessment Admin</title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+  <main class="admin-result-shell">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Candidate examination</p>
+        <h1 id="result-title">Individual result</h1>
+      </div>
+      <div class="result-actions">
+        <a class="button button-secondary" href="/admin/index.html">Back to dashboard</a>
+        <button class="button button-primary" id="print-button" type="button">Print</button>
+      </div>
+    </div>
+
+    <section class="result-grid">
+      <article class="panel detail-card">
+        <h2>Candidate details</h2>
+        <dl id="candidate-details"></dl>
+      </article>
+      <article class="panel detail-card">
+        <h2>Examination details</h2>
+        <dl id="session-details"></dl>
+      </article>
+      <article class="panel detail-card">
+        <h2>Result summary</h2>
+        <dl id="result-details"></dl>
+      </article>
+    </section>
+
+    <section class="panel review-section">
+      <h2>Question-wise answers</h2>
+      <div id="answer-list"></div>
+    </section>
+  </main>
+  <script src="/admin/js/result.js"></script>
+</body>
+</html>

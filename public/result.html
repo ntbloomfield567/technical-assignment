@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Electrical technical assessment result">
+  <title>Assessment Result</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="result-page">
+  <main class="result-shell">
+    <section class="result-hero">
+      <p class="eyebrow">Assessment submitted</p>
+      <h1 id="result-title">Your result</h1>
+      <p id="result-status" class="status-pill"></p>
+      <div class="score-display">
+        <strong id="score">--</strong>
+        <span id="percentage">--%</span>
+      </div>
+    </section>
+
+    <section class="result-grid" aria-label="Candidate and examination details">
+      <article class="detail-card">
+        <h2>Candidate details</h2>
+        <dl id="candidate-details"></dl>
+      </article>
+      <article class="detail-card">
+        <h2>Examination summary</h2>
+        <dl id="result-details"></dl>
+      </article>
+    </section>
+
+    <section class="review-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Answer review</p>
+          <h2>Question-by-question result</h2>
+        </div>
+        <button class="button button-secondary" id="print-button" type="button">Print Result</button>
+      </div>
+      <div id="review-list"></div>
+    </section>
+  </main>
+  <script src="/js/result.js"></script>
+</body>
+</html>

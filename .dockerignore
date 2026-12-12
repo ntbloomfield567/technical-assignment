@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+!.env.production.example
+node_modules/
+data/
+backups/
+coverage/
+tests/
+PROJECT_MASTER_CONTEXT.md
+*.log
