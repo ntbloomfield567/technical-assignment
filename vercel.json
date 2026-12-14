@@ -24,7 +24,11 @@
       "destination": "/api"
     },
     {
-      "source": "/admin/(.*)",
+      "source": "/admin/index.html",
+      "destination": "/api"
+    },
+    {
+      "source": "/admin/result.html",
       "destination": "/api"
     }
   ],

@@ -10,7 +10,7 @@ A full-stack, database-backed electrical technician assessment platform with:
 - CSV export
 - Docker deployment, health checks, automatic restart, and scheduled database backups
 
-The original static `index.html` and `questions.js` files remain in the project root. The current Node server serves the new candidate pages from `public/` and the protected admin pages from `admin/`.
+The original static `index.html` and `questions.js` files remain in the project root. The current Node server serves candidate pages and public admin login/assets from `public/`, and protected admin dashboard pages from `admin/`.
 
 ## Requirements
 
@@ -84,7 +84,7 @@ The repository also contains:
 - Root directory: repository root
 - Node.js runtime: Node.js 22.x or the currently supported Vercel Node.js runtime selected by the project
 
-The `public/` directory is served as Vercel static content. Protected admin pages are rewritten to `api/index.js`, where the existing admin JWT guard runs.
+The `public/` directory is served as Vercel static content. The admin login page and shared admin CSS/JavaScript are under `public/admin/` and are served statically. Only `/admin`, `/admin/index.html`, and `/admin/result.html` are rewritten to `api/index.js`, where the existing admin JWT guard runs; there is no catch-all rewrite for `/admin/*`.
 
 ### Vercel environment variables
 
@@ -169,7 +169,7 @@ In the Vercel dashboard:
 2. Select the production deployment.
 3. Open **Functions** or **Logs**.
 4. Filter for `/api/index.js`, `/api/cron/finalize-expired`, or the failing request.
-5. Check for database connection, environment configuration, and HTTP status errors.
+5. For initialization failures, find `Vercel application initialization failed` and provide its timestamp, request ID, category, code, and any reported missing variable names. Do not share secret values, cookies, or authorization headers.
 
 The application returns sanitized `500` responses. Detailed errors are written to server logs without returning database credentials.
 

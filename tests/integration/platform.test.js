@@ -182,6 +182,51 @@ test('static candidate and admin pages are delivered by the Express app', async 
   }
 });
 
+test('health endpoint reports unavailable database without claiming success', async () => {
+  const app = createApp({
+    database: { isHealthy: async () => false },
+    config
+  });
+
+  const response = await request(app)
+    .get('/api/health')
+    .expect(503);
+
+  assert.equal(response.body.status, 'degraded');
+});
+
+test('health endpoint sanitizes database connection failures', async () => {
+  const originalError = console.error;
+  let logOutput = '';
+  console.error = value => {
+    logOutput += value;
+  };
+  const app = createApp({
+    database: {
+      async isHealthy() {
+        const error = new Error('sensitive database endpoint');
+        error.code = 'ECONNREFUSED';
+        throw error;
+      }
+    },
+    config
+  });
+
+  try {
+    const response = await request(app)
+      .get('/api/health')
+      .expect(500);
+
+    assert.deepEqual(response.body, { error: 'Internal server error' });
+  } finally {
+    console.error = originalError;
+  }
+
+  assert.match(logOutput, /database_connection/);
+  assert.match(logOutput, /ECONNREFUSED/);
+  assert.doesNotMatch(logOutput, /sensitive database endpoint/);
+});
+
 test('candidate interaction finalizes an expired session', async () => {
   const testApp = await buildTestApp();
   const agent = request.agent(testApp.app);
