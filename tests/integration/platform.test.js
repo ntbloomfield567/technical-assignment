@@ -8,6 +8,7 @@ const request = require('supertest');
 const { createDatabase } = require('../../src/db');
 const { createApp } = require('../../src/app');
 const { seedQuestions } = require('../../src/db/seed');
+const { formatDbDate } = require('../../src/lib/time');
 
 const config = {
   nodeEnv: 'test',
@@ -135,6 +136,63 @@ test('protected admin UI redirects unauthenticated users', async () => {
       .get('/admin/index.html')
       .expect(302);
     assert.equal(response.headers.location, '/admin/login.html');
+  } finally {
+    await testApp.cleanup();
+  }
+});
+
+test('static candidate and admin pages are delivered by the Express app', async () => {
+  const testApp = await buildTestApp();
+
+  try {
+    const candidate = await request(testApp.app)
+      .get('/')
+      .expect(200);
+    assert.match(candidate.text, /Start Test/);
+
+    const exam = await request(testApp.app)
+      .get('/exam.html')
+      .expect(200);
+    assert.match(exam.text, /Technical questions/);
+
+    const adminLogin = await request(testApp.app)
+      .get('/admin/login.html')
+      .expect(200);
+    assert.match(adminLogin.text, /Sign in to the dashboard/);
+
+    await request(testApp.app)
+      .get('/admin/index.html')
+      .expect(302);
+  } finally {
+    await testApp.cleanup();
+  }
+});
+
+test('candidate interaction finalizes an expired session', async () => {
+  const testApp = await buildTestApp();
+  const agent = request.agent(testApp.app);
+
+  try {
+    const start = await agent.post('/api/candidate/start')
+      .send({
+        name: 'Expired Candidate',
+        jobRole: 'Electrical Technician',
+        jobExperience: 'Fresher'
+      })
+      .expect(201);
+
+    const pastDeadline = formatDbDate(new Date(Date.now() - 60 * 1000));
+    await testApp.database.query(
+      'UPDATE exam_sessions SET deadline = ? WHERE id = ?',
+      [pastDeadline, start.body.sessionId]
+    );
+
+    const session = await agent.get('/api/candidate/session').expect(200);
+    assert.equal(session.body.status, 'expired');
+
+    const result = await agent.get('/api/candidate/result').expect(200);
+    assert.equal(result.body.result.submissionStatus, 'expired');
+    assert.equal(result.body.result.attemptedQuestions, 0);
   } finally {
     await testApp.cleanup();
   }

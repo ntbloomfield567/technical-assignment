@@ -63,6 +63,116 @@ npm start
 
 For MySQL, `DB_DIALECT=mysql`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` must point to a reachable database.
 
+## Vercel serverless deployment
+
+The Vercel entry point is `api/index.js`. It exports a supported Node.js request handler and lazily initializes the Express application and MySQL pool once per warm function instance.
+
+The repository also contains:
+
+- `vercel.json`: API/admin rewrites and a five-minute expired-session cron
+- `api/cron/finalize-expired.js`: authenticated cron handler
+- `src/runtime.js`: reusable cached database/application initialization
+
+`src/app.js` remains the reusable Express application factory. It is not a Vercel function entry point.
+
+### Vercel project settings
+
+- Framework preset: Other
+- Build command: none required
+- Output directory: none required
+- Install command: `npm install`
+- Root directory: repository root
+- Node.js runtime: Node.js 22.x or the currently supported Vercel Node.js runtime selected by the project
+
+The `public/` directory is served as Vercel static content. Protected admin pages are rewritten to `api/index.js`, where the existing admin JWT guard runs.
+
+### Vercel environment variables
+
+Configure these names in Vercel Project Settings:
+
+- `NODE_ENV`
+- `APP_BASE_URL`
+- `TRUSTED_ORIGINS`
+- `DB_DIALECT`
+- `DB_HOST`
+- `DB_PORT`
+- `DB_NAME`
+- `DB_USER`
+- `DB_PASSWORD`
+- `DB_CONNECTION_LIMIT`
+- `DB_SSL`
+- `DB_SSL_REJECT_UNAUTHORIZED`
+- `DB_SSL_CA` (optional)
+- `JWT_SECRET`
+- `COOKIE_SECRET`
+- `ADMIN_COOKIE_NAME`
+- `CANDIDATE_COOKIE_NAME`
+- `CRON_SECRET`
+
+Use `.env.vercel.example` as a variable-name template only. Never commit actual values.
+
+`DB_DIALECT` must be `mysql` in production. The application rejects production SQLite configuration.
+
+### Production MySQL requirements
+
+- Use a remotely accessible MySQL 8-compatible database.
+- The database must accept inbound connections from the Vercel deployment region.
+- Enable TLS if the provider requires it.
+- Configure database firewall/IP allow rules for Vercel's outbound network. Vercel serverless outbound IPs can be dynamic; a managed database proxy or a provider that supports Vercel/private networking is preferable.
+- Create the database and schema before using the website.
+- Run the initialization script from a trusted machine or CI runner with production environment variables:
+
+```powershell
+npm run db:init
+npm run admin:create
+```
+
+Do not execute database initialization on every HTTP request.
+
+### Expired exam processing
+
+Vercel serverless functions cannot rely on `setInterval`. The local `npm start` workflow still uses its interval worker for development/Docker.
+
+On Vercel:
+
+- Candidate interaction calls expired-session finalization before loading the current session.
+- `/api/candidate/submit` still performs transactional server-side scoring.
+- A five-minute Vercel Cron invokes `/api/cron/finalize-expired`.
+- The cron handler requires `Authorization: Bearer <CRON_SECRET>`.
+
+### Vercel validation and deployment commands
+
+Run locally before deployment:
+
+```powershell
+npm install
+npm test
+npm audit --audit-level=high
+node --check server.js
+npm run vercel-build
+```
+
+After configuring Vercel environment variables and MySQL:
+
+```powershell
+npx vercel link
+npx vercel --prod
+```
+
+These deployment commands are provided for manual approval. They are not executed automatically.
+
+### Vercel runtime logs
+
+In the Vercel dashboard:
+
+1. Open the project.
+2. Select the production deployment.
+3. Open **Functions** or **Logs**.
+4. Filter for `/api/index.js`, `/api/cron/finalize-expired`, or the failing request.
+5. Check for database connection, environment configuration, and HTTP status errors.
+
+The application returns sanitized `500` responses. Detailed errors are written to server logs without returning database credentials.
+
 ## Docker deployment
 
 Docker Compose starts:
@@ -164,6 +274,11 @@ The tests use SQLite and cover:
 - Candidate start, answer saving, server-side scoring, result storage, and duplicate submission
 - Admin authentication and database-backed dashboard
 - Protected admin UI redirect
+- Static candidate/admin page delivery
+- Expired session finalization on candidate interaction
+- Vercel handler caching and sanitized errors
+- Vercel cron authorization
+- Vercel routing configuration
 
 ## Backups
 

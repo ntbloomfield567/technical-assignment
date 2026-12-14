@@ -1,5 +1,8 @@
 const jwt = require('jsonwebtoken');
-const { getCandidateSession } = require('../services/exam');
+const {
+  getCandidateSession,
+  finalizeExpiredSessions
+} = require('../services/exam');
 
 function candidateAuth({ database, config }) {
   return async (req, res, next) => {
@@ -8,11 +11,19 @@ function candidateAuth({ database, config }) {
       return res.status(401).json({ error: 'Candidate session is missing' });
     }
 
+    let payload;
     try {
-      const payload = jwt.verify(token, config.auth.jwtSecret);
-      if (payload.kind !== 'candidate') {
-        return res.status(401).json({ error: 'Invalid candidate session' });
-      }
+      payload = jwt.verify(token, config.auth.jwtSecret);
+    } catch (error) {
+      return res.status(401).json({ error: 'Candidate session is invalid or expired' });
+    }
+
+    if (payload.kind !== 'candidate') {
+      return res.status(401).json({ error: 'Invalid candidate session' });
+    }
+
+    try {
+      await finalizeExpiredSessions(database);
       const session = await getCandidateSession(database, payload.sessionId);
       if (!session || session.candidateId !== payload.candidateId) {
         return res.status(401).json({ error: 'Candidate session is invalid' });
@@ -20,7 +31,7 @@ function candidateAuth({ database, config }) {
       req.candidateSession = session;
       next();
     } catch (error) {
-      return res.status(401).json({ error: 'Candidate session is invalid or expired' });
+      next(error);
     }
   };
 }

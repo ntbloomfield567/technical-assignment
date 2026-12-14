@@ -1,7 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const mysql = require('mysql2/promise');
-const { DatabaseSync } = require('node:sqlite');
 
 function normalizeSqliteRow(row) {
   return row && typeof row === 'object' ? { ...row } : row;
@@ -9,6 +8,7 @@ function normalizeSqliteRow(row) {
 
 async function createDatabase(options) {
   if (options.dialect === 'sqlite') {
+    const { DatabaseSync } = require('node:sqlite');
     const directory = path.dirname(options.sqlitePath);
     fs.mkdirSync(directory, { recursive: true });
     const database = new DatabaseSync(options.sqlitePath);
@@ -56,6 +56,13 @@ async function createDatabase(options) {
     };
   }
 
+  const ssl = options.ssl
+    ? {
+      rejectUnauthorized: options.sslRejectUnauthorized !== false,
+      ...(options.sslCa ? { ca: options.sslCa } : {})
+    }
+    : undefined;
+
   const pool = mysql.createPool({
     host: options.host,
     port: options.port,
@@ -66,7 +73,11 @@ async function createDatabase(options) {
     connectionLimit: options.connectionLimit,
     queueLimit: 0,
     timezone: 'Z',
-    dateStrings: true
+    dateStrings: true,
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 10000,
+    connectTimeout: 10000,
+    ...(ssl ? { ssl } : {})
   });
 
   const query = async (sql, params = []) => {

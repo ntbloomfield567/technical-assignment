@@ -28,11 +28,18 @@ function adminAuth({ database, config }) {
       return res.status(401).json({ error: 'Admin authentication is required' });
     }
 
+    let payload;
     try {
-      const payload = jwt.verify(token, config.auth.jwtSecret);
-      if (payload.kind !== 'admin') {
-        return res.status(401).json({ error: 'Invalid admin session' });
-      }
+      payload = jwt.verify(token, config.auth.jwtSecret);
+    } catch (error) {
+      return res.status(401).json({ error: 'Admin session is invalid or expired' });
+    }
+
+    if (payload.kind !== 'admin') {
+      return res.status(401).json({ error: 'Invalid admin session' });
+    }
+
+    try {
       const rows = await database.query(
         'SELECT id, username FROM admin_users WHERE id = ?',
         [payload.adminId]
@@ -47,7 +54,7 @@ function adminAuth({ database, config }) {
       };
       next();
     } catch (error) {
-      return res.status(401).json({ error: 'Admin session is invalid or expired' });
+      next(error);
     }
   };
 }
@@ -59,11 +66,18 @@ function adminUiAuth({ database, config }) {
       return res.redirect('/admin/login.html');
     }
 
+    let payload;
     try {
-      const payload = jwt.verify(token, config.auth.jwtSecret);
-      if (payload.kind !== 'admin') {
-        return res.redirect('/admin/login.html');
-      }
+      payload = jwt.verify(token, config.auth.jwtSecret);
+    } catch (error) {
+      return res.redirect('/admin/login.html');
+    }
+
+    if (payload.kind !== 'admin') {
+      return res.redirect('/admin/login.html');
+    }
+
+    try {
       const rows = await database.query(
         'SELECT id FROM admin_users WHERE id = ?',
         [payload.adminId]
@@ -73,7 +87,7 @@ function adminUiAuth({ database, config }) {
       }
       next();
     } catch (error) {
-      return res.redirect('/admin/login.html');
+      next(error);
     }
   };
 }
