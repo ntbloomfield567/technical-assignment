@@ -34,7 +34,7 @@
   "crons": [
     {
       "path": "/api/cron/finalize-expired",
-      "schedule": "*/5 * * * *"
+      "schedule": "0 0 * * *"
     }
   ]
 }

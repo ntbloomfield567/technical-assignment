@@ -16,6 +16,7 @@ test('Vercel configuration routes API, protected admin pages, and cron', () => {
     rule.destination === '/api'
   ), true);
   assert.equal(config.crons.some(rule =>
-    rule.path === '/api/cron/finalize-expired'
+    rule.path === '/api/cron/finalize-expired' &&
+    rule.schedule === '0 0 * * *'
   ), true);
 });

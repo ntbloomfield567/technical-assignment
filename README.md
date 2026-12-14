@@ -69,7 +69,7 @@ The Vercel entry point is `api/index.js`. It exports a supported Node.js request
 
 The repository also contains:
 
-- `vercel.json`: API/admin rewrites and a five-minute expired-session cron
+- `vercel.json`: API/admin rewrites and a daily midnight-UTC expired-session cron
 - `api/cron/finalize-expired.js`: authenticated cron handler
 - `src/runtime.js`: reusable cached database/application initialization
 
@@ -137,7 +137,7 @@ On Vercel:
 
 - Candidate interaction calls expired-session finalization before loading the current session.
 - `/api/candidate/submit` still performs transactional server-side scoring.
-- A five-minute Vercel Cron invokes `/api/cron/finalize-expired`.
+- A daily midnight-UTC Vercel Cron invokes `/api/cron/finalize-expired`.
 - The cron handler requires `Authorization: Bearer <CRON_SECRET>`.
 
 ### Vercel validation and deployment commands
