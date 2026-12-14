@@ -150,6 +150,13 @@ test('static candidate and admin pages are delivered by the Express app', async 
       .expect(200);
     assert.match(candidate.text, /Start Test/);
 
+    await request(testApp.app)
+      .get('/css/app.css')
+      .expect(200);
+    await request(testApp.app)
+      .get('/js/candidate-details.js')
+      .expect(200);
+
     const exam = await request(testApp.app)
       .get('/exam.html')
       .expect(200);
@@ -159,6 +166,13 @@ test('static candidate and admin pages are delivered by the Express app', async 
       .get('/admin/login.html')
       .expect(200);
     assert.match(adminLogin.text, /Sign in to the dashboard/);
+
+    await request(testApp.app)
+      .get('/admin/css/admin.css')
+      .expect(200);
+    await request(testApp.app)
+      .get('/admin/js/login.js')
+      .expect(200);
 
     await request(testApp.app)
       .get('/admin/index.html')

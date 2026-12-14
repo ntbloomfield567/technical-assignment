@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
   "functions": {
     "api/index.js": {
       "includeFiles": "{public,admin}/**"
@@ -23,11 +24,7 @@
       "destination": "/api"
     },
     {
-      "source": "/admin/index.html",
-      "destination": "/api"
-    },
-    {
-      "source": "/admin/result.html",
+      "source": "/admin/(.*)",
       "destination": "/api"
     }
   ],

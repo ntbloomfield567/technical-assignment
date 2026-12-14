@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createHandler } = require('../../api/index');
+const { createHandler } = require('../../src/lib/vercel-handler');
+const deployedHandler = require('../../api/index');
 
 function createResponse() {
   return {
@@ -17,6 +18,11 @@ function createResponse() {
     }
   };
 }
+
+test('Vercel API entrypoint exports only a handler function', () => {
+  assert.equal(typeof deployedHandler, 'function');
+  assert.deepEqual(Object.keys(deployedHandler), []);
+});
 
 test('Vercel handler initializes the Express app once and forwards requests', async () => {
   let initializationCount = 0;
@@ -41,13 +47,27 @@ test('Vercel handler initializes the Express app once and forwards requests', as
 });
 
 test('Vercel handler returns sanitized initialization errors', async () => {
+  const originalError = console.error;
+  let logOutput = '';
+  console.error = value => {
+    logOutput += value;
+  };
   const handler = createHandler(async () => {
-    throw new Error('database credentials');
+    const error = new Error('sensitive database details');
+    error.code = 'ECONNREFUSED';
+    throw error;
   });
   const response = createResponse();
 
-  await handler({}, response);
+  try {
+    await handler({}, response);
+  } finally {
+    console.error = originalError;
+  }
 
   assert.equal(response.statusCode, 500);
   assert.deepEqual(response.body, { error: 'Service unavailable' });
+  assert.match(logOutput, /database_connection/);
+  assert.match(logOutput, /ECONNREFUSED/);
+  assert.doesNotMatch(logOutput, /sensitive database details/);
 });

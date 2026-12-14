@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createCronHandler } = require('../../api/cron/finalize-expired');
+const { createCronHandler } = require('../../src/lib/cron-handler');
 
 function createResponse() {
   return {

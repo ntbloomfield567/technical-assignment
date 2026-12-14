@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const { rateLimit } = require('express-rate-limit');
 const { logger } = require('./lib/logger');
+const { getSafeErrorDetails } = require('./lib/safe-error-details');
 const { createCandidateRouter } = require('./routes/candidate');
 const { createAdminRouter } = require('./routes/admin');
 const { adminUiAuth } = require('./middleware/admin-auth');
@@ -73,7 +74,10 @@ function createApp({ database, config }) {
   });
 
   app.use((error, req, res, next) => {
-    logger.error('Unhandled application error', error);
+    logger.error(
+      'Unhandled application error',
+      getSafeErrorDetails(error, 'request_processing')
+    );
     const status = error.status || 500;
     res.status(status).json({
       error: status >= 500 ? 'Internal server error' : error.message
